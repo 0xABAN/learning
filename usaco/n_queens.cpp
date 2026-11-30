@@ -4,33 +4,20 @@
 
 using namespace std; 
 
-bool is_valid(const vector<string>& state, int r = 0, int c = 0) {
+
+bool is_valid(vector<string>& state, vector<bool> diag1, vector<bool> diag2, vector<bool> col, int r, int c) {
   if(state[r][c] == '*') {
-    // cannot start on an obstacle
+    return false; 
+  } 
+
+  if(diag1[7 + r - c] || diag2[r + c] || col[c]) {
     return false; 
   }
-  
-  int n = state.size(); 
-  for(int i = 0; i < n; i++) {
-    if(state[i][c] == 'q' || state[r][i] == 'q'){
-      return false;  
-    }
 
-    int c1 = c - r + i; 
-    int c2 = r + c - i; 
-
-    if(c1 >= 0 && c1 < n && state[i][c1] == 'q') {
-      return false; 
-    }
-    if(c2 >= 0 && c2 < n && state[i][c2] == 'q') {
-      return false; 
-    }
-  }
-  
   return true; 
 }
 
-int search(vector<string>& state, int queens, int r) {
+int search(vector<string>& state, vector<bool>& diag1, vector<bool>& diag2, vector<bool>& col, int queens, int r) {
   if(queens == 0) {
     return 1; 
   }
@@ -39,10 +26,16 @@ int search(vector<string>& state, int queens, int r) {
   int cnt = 0; 
   
   for(int c = 0; c < n; c++) {
-    if(is_valid(state, r, c)) {
-      state[r][c] = 'q'; 
-      cnt += search(state, queens-1, r+1); 
-      state[r][c] = '.'; 
+    if(is_valid(state, diag1, diag2, col, r, c)) {
+      diag1[7 + r - c] = true; 
+      diag2[r + c] = true; 
+      col[c] = true; 
+        
+      cnt += search(state, diag1, diag2, col, queens-1, r+1); 
+
+      diag1[7 + r - c] = false; 
+      diag2[r + c] = false;  
+      col[c] = false; 
     }
   }
 
@@ -50,12 +43,20 @@ int search(vector<string>& state, int queens, int r) {
 }
 
 int main() {
-  vector<string> grid(8); 
+  int n = 8; 
+  int d_range = 15; 
+  
+  vector<string> grid(n); 
+
+  vector<bool> diag1(d_range, false); 
+  vector<bool> diag2(d_range, false); 
+  vector<bool> col(n, false); 
+  
   for(auto& s : grid) {
     cin >> s; 
-  } 
-  
-  int ways = search(grid, 8, 0); 
+  }
+
+  int ways = search(grid, diag1, diag2, col, n, 0); 
   cout << ways; 
   
   return 0; 
