@@ -14,17 +14,17 @@ bool is_valid(vector<string>& state, vector<bool> diag1, vector<bool> diag2, vec
     return false; 
   }
 
-  return true; 
+  return true;
 }
 
 int search(vector<string>& state, vector<bool>& diag1, vector<bool>& diag2, vector<bool>& col, int queens, int r) {
   if(queens == 0) {
     return 1; 
   }
-  
+   
   int n = state.size(); 
   int cnt = 0; 
-  
+   
   for(int c = 0; c < n; c++) {
     if(is_valid(state, diag1, diag2, col, r, c)) {
       diag1[7 + r - c] = true; 
