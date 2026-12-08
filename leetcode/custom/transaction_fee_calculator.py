@@ -1,53 +1,82 @@
-STANDARD = {
-    "card": (0.029, 30), "klarna": (0.035, 50), "bank_transfer": (0.008, 0)
+import csv 
+from collections import defaultdict
+
+STANDARD_RATES = {
+    "card": {"rate": 0.029, "adds": 30},
+    "klarna": {"rate": 0.035, "adds": 50},
+    "bank_transfer": {"rate": 0.008, "adds": 0}
 }
-IRELAND = {
-    "card": (0.019, 20), "klarna": (0.025, 40), "bank_transfer": (0.008, 0)
+
+IRELAND_RATES = {
+    "card": {"rate": 0.019, "adds": 20},
+    "klarna": {"rate": 0.025, "adds": 40},
+    "bank_transfer": {"rate": 0.008, "adds": 0}
 }
 
-def read_csv(csvData): 
-    data = csvData.splitlines()
-    header = data[0].split(',')
+FEE_WAIVER_THRESHOLD = 10_000
 
-    return [
-        dict(zip(header, line.split(',')))
-        for line in data[1:]
-    ]
+OUTPUT_HEADER = ["id", "transaction_type", "payment_provider", "fee"]
 
-def get_fee(row): 
+def apply_fee(row, running_sum): 
     if row["status"] != "payment_completed": 
-        return "0"
+        return 0 
     
-    amount = int(row["amount"])
-    provider = row["payment_provider"] 
-    rates = IRELAND if row["buyer_country"] == "ie" else STANDARD
-    percent, fixed = rates[provider]
-    fee = amount * percent + fixed
+    merchant = row["merchant_id"]
+    provider = row["payment_provider"]
     
-    return int(fee) # lose the fractional component
-
-class Solution:
-    def calculateFees(self, csvData: str):
-        """
-        need: 
-
-        id, trans_type, payment_provider, fee
-        """ 
-
-        data = read_csv(csvData)
-        output = ["id,transaction_type,payment_provider,fee"]
+    if running_sum[(merchant, provider)] > FEE_WAIVER_THRESHOLD: 
+        return 0 
         
-        for r in data: 
-            fee = get_fee(r)
-            output.append(f"{r["id"]},{r["transaction_type"]},{r["payment_provider"],{fee}}")
+    amount = int(row["amount"]) 
+    running_sum[(merchant, provider)] += amount
+    
+    rates = STANDARD_RATES if row["buyer_country"] != "ie" else IRELAND_RATES
+    percent = rates[provider]["rate"]
+    fixed = rates[provider]["adds"]
+    fee = int(amount * percent + fixed)
+    
+    return fee;  
+     
+    
+def solve(csv_data): 
+    """
+    REMEMBER: round fee down
 
-        return output
+    for reference: 
 
+    id,reference,amount,currency,date,merchant_id,buyer_country,transaction_type,payment_provider,status
 
-with open("input.csv", 'r', encoding='utf-8') as f:
-    text = f.read()
-            
-soln = Solution()
-print(soln.calculateFees(text))
-            
-             
+    part 3: 
+
+    check total of (completed) transactions 
+
+    iff that total > 10_000, then: 
+        fee = 0 
+
+    {
+        (merchant, payment_provider): running_sum
+    } 
+    """
+    
+    data = list(csv.DictReader(csv_data.splitlines()))
+    output = [",".join(OUTPUT_HEADER)]
+    
+    running_sum = defaultdict(int)
+    
+    for row in data: 
+        fee = apply_fee(row, running_sum)
+        
+        output.append(
+            f"{row["id"]},{row["transaction_type"]},{row["payment_provider"]},{fee}"
+        ) 
+
+    return output
+    
+    
+
+    
+def main(): 
+    pass 
+
+if __name__ == "__main__": 
+    main()
