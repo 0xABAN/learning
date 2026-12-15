@@ -1,0 +1,40 @@
+{
+  "landmarks": [
+    {
+      "id": "lm_jefferson",
+      "name": "Jefferson Park",
+      "lat": 47.5695,
+      "lon": -122.3095
+    },
+    {
+      "id": "lm_beacon",
+      "name": "Beacon Hill Station",
+      "lat": 47.5791,
+      "lon": -122.3115
+    },
+    {
+      "id": "lm_mtbaker",
+      "name": "Mount Baker Park",
+      "lat": 47.58,
+      "lon": -122.289
+    },
+    {
+      "id": "lm_rizal",
+      "name": "Dr. Jose Rizal Park",
+      "lat": 47.5905,
+      "lon": -122.3155
+    },
+    {
+      "id": "lm_kobe",
+      "name": "Kobe Terrace",
+      "lat": 47.5995,
+      "lon": -122.3245
+    },
+    {
+      "id": "lm_pioneer",
+      "name": "Pioneer Square",
+      "lat": 47.6015,
+      "lon": -122.3343
+    }
+  ]
+}
