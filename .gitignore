@@ -8,6 +8,8 @@ leetcode/**/01_two_sum
 *.o
 a.out
 
+__pycache__/*
+
 # clangd index
 .cache/
 
@@ -16,3 +18,6 @@ a.out
 **/dist/
 
 node_modules/ 
+
+
+interviews/*
