@@ -1,89 +1,45 @@
-#include <bits/stdc++.h> 
-using namespace std; 
+#include <bits/stdc++.h>
+using namespace std;
 
 int n = 10; 
-int days = 4; 
-vector<vector<int>> perms; 
+unordered_set<int> seen; 
 
-void search(
-    unordered_map<int, int>& barn1, 
-    unordered_map<int, int>& barn2, 
-    vector<int>& state,  
-    bool is_first_barn = true
-   ) {
-    if(state.size() == days) {
-        perms.push_back(state);
+void search(int day, int amount, vector<int>& barn1, vector<int>& barn2) {
+    if(day == 4) {
+        seen.insert(amount);  
         return;
     }
 
-    if(is_first_barn){
-        for(auto& [k, v] : barn1) {
-            if(v == 0) continue; 
-
-            state.push_back(-1 * k);
-            barn1[k]--; 
-            barn2[k]++;
-            
-            search(barn1, barn2, state, not is_first_barn);
-            
-            state.pop_back();
-            barn1[k]++; 
-            barn2[k]--;
-        }
-    } else {
-        for(auto& [k, v] : barn2) {
-            if(v == 0) continue; 
-
-            state.push_back(1 * k);
-            barn1[k]++;
-            barn2[k]--; 
-            
-            search(barn1, barn2, state, not is_first_barn);
-            
-            state.pop_back();
-            barn1[k]--;
-            barn2[k]++;
-        }
+    bool leaving_barn1 = day % 2 == 0; 
+     
+    int sign = leaving_barn1 ? -1 : 1; 
+    vector<int>& from = is_first_barn ? barn1 : barn2;  
+    vector<int>& to = !is_first_barn ? barn2 : barn1;  
+    
+    for(int i = 0; i < (int) from.size(); i++) {
+        int bucket = from[i];
+        
+        from.erase(from.begin() + i); 
+        to.push_back(bucket);  
+        amount += sign * bucket;  
+        
+        search(day+1, _, barn1, barn2); 
+    
+        to.pop_back(bucket); 
+        from.insert(from.begin() + i, bucket); 
+        amount -= sign * bucket; 
     }
 }
-
 
 int main() {
-    unordered_map<int, int> barn1; 
-    unordered_map<int, int> barn2; 
-    unordered_set<int> seen; 
+    vector<int> barn1(n);
+    vector<int> barn2(n); 
 
-    for (int i = 0; i < 10; i++) {
-        int x; 
-        cin >> x;  
-        
-        barn1[x]++; 
-        barn2[x]; 
-    }
+    for(auto& x : barn1) cin >> x; 
+    for(auto& x : barn2) cin >> x; 
     
-    for(int i = 0; i < 10; i++) {
-        int x; 
-        cin >> x; 
-
-        barn2[x]++; 
-        barn1[x];
-    }
+    int day = 0; 
+    int amount = 1'000; 
     
-    vector<int> state; 
-    search(barn1, barn2, state);  
-    
-    for(auto& ops : perms) { 
-        int amount = 1'000; // there are 1'000 gallons at first
-        
-        for(int& x : ops) {
-            amount += x; 
-        }
-
-        seen.insert(amount); 
-    } 
-
-    cout << seen.size(); 
-    
-    return 0; 
+    search(day, amount, barn1, barn2); 
 }
-
