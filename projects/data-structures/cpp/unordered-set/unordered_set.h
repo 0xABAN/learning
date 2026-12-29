@@ -1,47 +1,52 @@
-#include <cstdlib>
+#include <cstddef>
 
 class Node {
-public: 
+public:
     int val = 0;
-    Node* next = nullptr; 
-    
-    Node();
-    Node(int v, Node* next)
-        : val(v), next(next) {}
-};
+    Node* next = nullptr;
 
+    Node();
+
+    Node(int val);
+
+    Node(int val, Node* next);
+};
 
 class Set {
-private: 
+private:
+    std::size_t n = 0;
     std::size_t n_buckets = 1;
-    std::size_t n = 0; 
     
-    double load_factor = 0; 
+    Node** container = nullptr;
+
+    void resize();
+public:
+    Set();
+
+    ~Set();
     
-    Node** container; 
+    void insert(int val);
 
-    void rehash();
+    void erase(int val);
 
-    int hash(); 
-public:   
-    Set() 
-        : container(new Node*[bucket_size]) {}
-
-    void insert(int v);
-
-    void erase(int v);
-
-    bool contains(int v); 
+    void clear();
     
-    Node* begin();
+    bool contains(int val) const;
 
-    Node* end(); 
+    std::size_t size() const;
 
-    std::size_t size();
-    
-    std::size_t bucket_count();
+    std::size_t get_bucket_counts() const; 
 
-    ~Set() {
-        // walk through all nodes & delete them manually? 
-    }
+    Node* get_bucket(int hash) const;
+
+    Node** get_container() const;
 };
+
+Node** copy_container(const Set& other);
+
+
+
+
+
+
+
