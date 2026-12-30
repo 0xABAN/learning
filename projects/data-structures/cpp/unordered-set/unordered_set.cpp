@@ -35,6 +35,7 @@ Set::Set()
 
 Set::~Set() {
     clear();
+    delete[] container;
 }
 
 void Set::insert(int val) {
@@ -72,7 +73,7 @@ void Set::erase(int val) {
     n--;
 }
 
-bool Set::contains(int val) {
+bool Set::contains(int val) const {
     std::size_t hash = val % n_buckets; 
     Node* curr = container[hash];
     
@@ -100,44 +101,33 @@ void Set::clear() {
             delete temp;
         }
     }
-    delete[] container;
-    
+
     n = 0;
 }
 
 void Set::resize() {
-    /*
-     * create a new container
-     * move all existing entries to this new container
-     * clear container
-     *
-     * TODO:  
-     *  - move the existing values, don't clear()
-     *  
-     * */
-
-    std::size_t doubled_buckets = n_buckets * 2;
-    std::size_t total = n;
-    Node** resized_container = new Node*[doubled_buckets];
+    int new_bucket_size = 2 * n_buckets; 
+    Node** new_container = new Node*[new_bucket_size];
 
     for (std::size_t i = 0; i < n_buckets; i++) {
         Node* curr = container[i];
-while (curr) {
-            // identify new bucket + prepend to it
-            std::size_t hash = curr->val % doubled_buckets;
-            Node*& head = resized_container[hash];
-            head = new Node(curr->val, head);
-                
-            curr = curr->next; 
+
+        while (curr) {
+            Node* next = curr->next; 
+
+            std::size_t hash = curr->val % new_bucket_size;
+            Node*& head = new_container[hash];
+
+            curr->next = head;
+            head = curr;
+
+            curr = next; 
         }
     }
 
-    // removes items from old container
-    clear();
-    
-    n = total;
-    n_buckets = doubled_buckets;
-    container = resized_container;
+    delete[] container;
+    container = new_container;
+    n_buckets = new_bucket_size;
 }
 
 std::size_t Set::size() const {

@@ -15,7 +15,7 @@ int main() {
         Node* curr = a.get_container()[i];
         
         while (curr) {
-            std::cout << curr->val << " ";
+            std::cout << curr->val << " -> ";
             curr = curr->next;
         }
     }

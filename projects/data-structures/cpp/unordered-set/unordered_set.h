@@ -37,7 +37,7 @@ public:
 
     std::size_t get_bucket_counts() const; 
 
-    Node* get_bucket(int hash) const;
+    Node* get_bucket(std::size_t hash) const;
 
     Node** get_container() const;
 };
